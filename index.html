@@ -63,6 +63,130 @@
       box-shadow: 0 8px 24px rgba(194, 24, 91, 0.25);
     }
     .couple img.pann { object-position: 52% 40%; }
+
+    /* Elle's photo, with a little "Diary" note beside it that opens the entry */
+    .elle-wrap {
+      position: relative;
+      display: flex;
+    }
+    .diary-btn {
+      position: absolute;
+      top: 50%;
+      left: calc(100% + clamp(10px, 2vw, 22px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 12px 12px 6px;
+      border: 0;
+      border-radius: 4px 4px 14px 4px;
+      background: #fff8b8;
+      color: #c2185b;
+      font: 700 1.35rem/1 "Caveat", cursive;
+      box-shadow: 0 8px 18px rgba(194, 24, 91, 0.22);
+      transform: translateY(-50%) rotate(4deg);
+      transition: transform 0.3s ease;
+      cursor: pointer;
+    }
+    .diary-btn::before {                      /* a strip of pink tape, like the notes */
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      width: 34px;
+      height: 13px;
+      transform: translateX(-50%) rotate(-3deg);
+      background: rgba(255, 182, 206, 0.85);
+    }
+    .diary-btn svg { width: 34px; height: 34px; }
+    .diary-btn:hover,
+    .diary-btn:focus-visible { transform: translateY(-50%) rotate(0deg) scale(1.08); }
+    .diary-btn:focus-visible { outline: 2px solid #e91e63; outline-offset: 3px; }
+    @media (max-width: 700px) {               /* no room beside the photo: sit on its corner */
+      .diary-btn {
+        top: auto;
+        left: auto;
+        right: -8px;
+        bottom: -10px;
+        padding: 9px 8px 4px;
+        font-size: 1.1rem;
+        transform: rotate(4deg);
+      }
+      .diary-btn svg { width: 24px; height: 24px; }
+      .diary-btn:hover,
+      .diary-btn:focus-visible { transform: rotate(0deg) scale(1.08); }
+    }
+
+    /* The diary entry: a lined, taped page over a soft pink blur */
+    .diary {
+      box-sizing: border-box;                 /* width includes the padding, so it fits small phones */
+      width: min(440px, calc(100vw - 40px));
+      max-height: calc(100vh - 60px);
+      padding: 24px 26px 26px;
+      border: 0;
+      border-radius: 4px 4px 22px 4px;
+      background: #fff8b8;
+      color: #5d1036;
+      box-shadow: 0 24px 60px rgba(120, 10, 60, 0.35);
+      overflow: visible;
+    }
+    .diary::backdrop {
+      background: rgba(255, 182, 206, 0.45);
+      -webkit-backdrop-filter: blur(4px);
+              backdrop-filter: blur(4px);
+    }
+    .diary[open] { animation: diary-in 0.45s cubic-bezier(0.2, 1.3, 0.4, 1); }
+    @keyframes diary-in {
+      from { opacity: 0; transform: translateY(16px) rotate(-2deg) scale(0.94); }
+      to   { opacity: 1; transform: none; }
+    }
+    .diary::before {
+      content: "";
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      width: 90px;
+      height: 24px;
+      transform: translateX(-50%) rotate(2deg);
+      background: rgba(255, 182, 206, 0.85);
+    }
+    .diary-close {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 34px;
+      height: 34px;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      background: #e91e63;
+      color: #fff;
+      font: 700 1.2rem/1 "Segoe UI", system-ui, sans-serif;
+      box-shadow: 0 4px 12px rgba(194, 24, 91, 0.35);
+      cursor: pointer;
+    }
+    .diary-close:focus-visible { outline: 2px solid #c2185b; outline-offset: 2px; }
+    .diary-date {
+      margin: 0 0 6px;
+      text-align: right;
+      color: #c2185b;
+      font: 700 1.4rem "Caveat", cursive;
+    }
+    .diary-page {
+      max-height: calc(100vh - 190px);
+      overflow-y: auto;
+      padding-right: 4px;
+      background: repeating-linear-gradient(transparent 0 31px, rgba(194, 24, 91, 0.2) 31px 32px);
+      background-attachment: local;
+      font: 500 1.45rem/32px "Caveat", cursive;
+      scrollbar-width: thin;
+      scrollbar-color: #f48fb1 transparent;
+    }
+    .diary-page p { margin: 0 0 32px; }
+    .diary-page p:last-child { margin-bottom: 0; }
+    .diary-sign { text-align: right; color: #c2185b; }
+    @media (prefers-reduced-motion: reduce) {
+      .diary[open] { animation: none; }
+    }
     .heart {
       width: clamp(40px, 9vw, 80px);
       fill: #e91e63;
@@ -2662,8 +2786,47 @@
       </div>
       <input type="range" id="volume" class="volume" min="0" max="100" value="40" aria-label="Volume">
     </div>
-    <img src="elle.png" alt="Elle">
+    <div class="elle-wrap">
+      <img src="elle.png" alt="Elle">
+      <button class="diary-btn" id="diary-btn" type="button" aria-haspopup="dialog" aria-controls="diary">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="7" y="4" width="19" height="24" rx="3" fill="#fff" stroke="currentColor" stroke-width="2"/>
+          <path d="M4 9h5M4 14h5M4 19h5M4 24h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M16.5 21l-.9-.8c-3-2.7-5-4.5-5-6.7 0-1.8 1.4-3.2 3.2-3.2 1 0 2 .5 2.7 1.2.7-.7 1.7-1.2 2.7-1.2 1.8 0 3.2 1.4 3.2 3.2 0 2.2-2 4-5 6.7z" fill="#e91e63"/>
+        </svg>
+        <span>Diary</span>
+      </button>
+    </div>
   </div>
+  <dialog class="diary" id="diary" aria-labelledby="diary-date">
+    <button class="diary-close" type="button" aria-label="Close the diary">&times;</button>
+    <p class="diary-date" id="diary-date">9 December 2026</p>
+    <div class="diary-page" tabindex="0">
+      <p>My dear Elle,</p>
+      <p>I hope you are following our promise. Eat well, take care of yourself, have fun and be happy.</p>
+      <p>My exams are all done, on a semester break at the moment. I am now practicing on guitar. I want to play songs for you, and you sing along, your voice is soft and sweet.</p>
+      <p class="diary-sign">With all my love,<br>Pann</p>
+    </div>
+  </dialog>
+  <script>
+    // The "Diary" note beside Elle's photo opens the entry; ×, Esc or a click outside closes it
+    (() => {
+      const diary = document.getElementById("diary");
+      document.getElementById("diary-btn").addEventListener("click", () => {
+        if (typeof diary.showModal === "function") diary.showModal();
+        else diary.setAttribute("open", "");
+      });
+      diary.querySelector(".diary-close").addEventListener("click", () => {
+        if (typeof diary.close === "function") diary.close();
+        else diary.removeAttribute("open");
+      });
+      diary.addEventListener("click", e => {
+        const r = diary.getBoundingClientRect();
+        const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        if (outside && e.target === diary) diary.close();
+      });
+    })();
+  </script>
   <div class="gallery" id="gallery"></div>
   <p class="love"><span>I love you Elle, I want to make future with you.</span></p>
   <section class="locket-section">
