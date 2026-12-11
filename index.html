@@ -165,11 +165,21 @@
       cursor: pointer;
     }
     .diary-close:focus-visible { outline: 2px solid #c2185b; outline-offset: 2px; }
-    .diary-date {
-      margin: 0 0 6px;
+    .diary-page .diary-date {                 /* each entry's date, sitting on its own ruled line */
+      margin: 0;
       text-align: right;
       color: #c2185b;
-      font: 700 1.4rem "Caveat", cursive;
+      font: 700 1.4rem/32px "Caveat", cursive;
+    }
+    .diary-entry + .diary-entry { margin-top: 32px; }   /* newest entry on top; older ones below */
+    .diary-entry + .diary-entry::before {
+      content: "\2661  \2661  \2661";
+      display: block;
+      height: 32px;
+      line-height: 32px;
+      text-align: center;
+      color: #e91e63;
+      white-space: pre;
     }
     .diary-page {
       max-height: calc(100vh - 190px);
@@ -2798,14 +2808,23 @@
       </button>
     </div>
   </div>
-  <dialog class="diary" id="diary" aria-labelledby="diary-date">
+  <dialog class="diary" id="diary" aria-label="Diary">
     <button class="diary-close" type="button" aria-label="Close the diary">&times;</button>
-    <p class="diary-date" id="diary-date">9 December 2026</p>
     <div class="diary-page" tabindex="0">
-      <p>My dear Elle,</p>
-      <p>I hope you are following our promise. Eat well, take care of yourself, have fun and be happy.</p>
-      <p>My exams are all done, on a semester break at the moment. I am now practicing on guitar. I want to play songs for you, and you sing along, your voice is soft and sweet.</p>
-      <p class="diary-sign">With all my love,<br>Pann</p>
+      <article class="diary-entry">
+        <p class="diary-date">11 December 2026</p>
+        <p>My love,</p>
+        <p>I'm still practicing guitar, and studying too. The semester is over, but I still need to learn more. I listen to Rotten Mango while I study, and I'll go out for a run today.</p>
+        <p>Whatever you are doing, stay safe. May your day be full of peace and happiness.</p>
+        <p class="diary-sign">Always thinking of you,<br>Pann</p>
+      </article>
+      <article class="diary-entry">
+        <p class="diary-date">9 December 2026</p>
+        <p>My dear Elle,</p>
+        <p>I hope you are following our promise. Eat well, take care of yourself, have fun and be happy.</p>
+        <p>My exams are all done, on a semester break at the moment. I am now practicing on guitar. I want to play songs for you, and you sing along, your voice is soft and sweet.</p>
+        <p class="diary-sign">With all my love,<br>Pann</p>
+      </article>
     </div>
   </dialog>
   <script>
@@ -2815,6 +2834,7 @@
       document.getElementById("diary-btn").addEventListener("click", () => {
         if (typeof diary.showModal === "function") diary.showModal();
         else diary.setAttribute("open", "");
+        diary.querySelector(".diary-page").scrollTop = 0;   // always open on the newest entry
       });
       diary.querySelector(".diary-close").addEventListener("click", () => {
         if (typeof diary.close === "function") diary.close();
